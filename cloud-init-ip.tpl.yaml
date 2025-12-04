@@ -1,0 +1,21 @@
+#cloud-config
+package_upgrade: true
+packages:
+  - nginx
+
+runcmd:
+  # Pobierz prywatne IP z Azure Metadata Service
+  - |
+    METADATA_URL="http://169.254.169.254/metadata/instance/network/interface/0/ipv4/ipAddress/0"
+    PRIVATE_IP=$(curl -s -H "Metadata:true" "$METADATA_URL/privateIpAddress?api-version=2021-02-01&format=text")
+    
+    # Escape special characters in sed
+    NEW_WELCOME="<h1>Welcome to nginx!</h1><p>VM Private IP: <b>$PRIVATE_IP</b><br>Pubilc LB IP: <b>${PUBLIC_IP}</b></p>"
+    sed -i "s|<h1>Welcome to nginx!</h1> | $NEW_WELCOME|" /var/www/html/index.nginx-debian.html
+    
+  # Log completion
+  - echo "VM initialization completed at $(date)" >> /var/log/cloud-init-custom.log
+  
+  # Uruchom nginx
+  - systemctl enable nginx
+  - systemctl start nginx

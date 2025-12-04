@@ -57,17 +57,17 @@ source "azure-arm" "debian" {
 
   subscription_id     = var.subscription_id
   resource_group_name = var.resource_group_name
-  resource_group_name = "${var.project}_packer_temp"
   location            = var.location
 
   capture_name_prefix = var.vm_prefix
   managed_image_name  = "${var.vm_prefix}-base-image"
   managed_image_resource_group_name = var.resource_group_name
 
-  temp_resource_group_name = join("_", [var.project, "packer", "temp", "rg" ])
-  temp_compute_name        = join("_", [var.project, "packer", "temp", "vm" ])
-  temp_nic_name            = join("_", [var.project, "packer", "temp", "nic" ])
-  temp_os_disk_name        = join("_", [var.project, "packer", "temp", "osdisk" ])
+  // POPRAWKA: Zmieniono join("_", ...) na join("-", ...) aby uniknąć błędu InvalidDomainNameLabel w Azure
+  temp_resource_group_name = join("-", [var.project, "packer", "temp", "rg" ])
+  temp_compute_name        = join("-", [var.project, "packer", "temp", "vm" ])
+  temp_nic_name            = join("-", [var.project, "packer", "temp", "nic" ])
+  temp_os_disk_name        = join("-", [var.project, "packer", "temp", "osdisk" ])
 
   managed_image_zone_resilient       = true
   managed_image_storage_account_type = "Standard_LRS"

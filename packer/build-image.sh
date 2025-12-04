@@ -138,8 +138,9 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-# Calculate end of life date
-END_DATE=$(date -v+${END_OF_LIFE_MONTHS:-6}M +%Y-%m-%dT%H:%M:%SZ)
+
+# Upewnij się, że masz tę wersję dla MINGW64
+END_DATE=$(date -d "+${END_OF_LIFE_MONTHS:-6} months" +%Y-%m-%dT%H:%M:%SZ)
 
 # Update image version with end of life date and recommended specs
 echo "Updating image version metadata..."
